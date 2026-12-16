@@ -53,6 +53,7 @@
 .sk-card__name { font-weight: 700; font-size: 16px; line-height: 1.4; }
 .sk-card__sum { font-size: 13px; color: var(--sk-sub); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sk-card.is-out .sk-card__pic img { filter: grayscale(.8); opacity: .6; }
+.sk-card.is-out .sk-card__pic img[src$="field-class.svg"], .sk-card.is-out .sk-card__pic img[src$="coaching-one.svg"] { filter: none; opacity: 1; }
 .sk-badges { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
 .sk-badge { background: var(--sk-ink); color: #fff; font: 800 11px/1 var(--sk-font); padding: 6px 8px; border-radius: 6px; letter-spacing: .02em; }
 .sk-badge--sale { background: var(--sk-accent); }
