@@ -6,4 +6,4 @@ document.querySelectorAll('.site-nav a[href$="about.html"]').forEach(a=>a.textCo
 document.querySelectorAll('.site-nav').forEach(nav=>{const a=document.createElement('a');a.href='/ebook.html';a.textContent='크몽 전자책 구매';const c=nav.querySelector('a[href="/shop/cart.html"]');nav.insertBefore(a,c);a.addEventListener('click',()=>{const b=nav.parentElement.querySelector('.menu-toggle');if(b&&b.getAttribute('aria-expanded')==='true')b.click();});});
 document.querySelectorAll('.site-nav').forEach(nav=>{const a=document.createElement('a');a.href='/repair-cases.html';a.textContent='수리 사례';nav.insertBefore(a,nav.querySelector('a[href="/story/"]'));});
 
-document.querySelectorAll('.site-nav').forEach(nav=>{const a=document.createElement('a');a.href='/lecture.html';a.textContent='특강 신청';nav.insertBefore(a,nav.querySelector('a[href="/shop/"]'));});
+
