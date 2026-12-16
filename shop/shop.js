@@ -170,6 +170,8 @@
   function md(text) {
     var blocks = String(text || '').replace(/\r/g, '').split(/\n\s*\n/);
     var inline = function (s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); };
+     var formatInline = inline;
+     inline = function (s) { return formatInline(s).split('https://www.latpeed.com/products/SHXmi').join('<a href="https://www.latpeed.com/products/SHXmi">https://www.latpeed.com/products/SHXmi</a>'); };
     var IMG = /^!\[([^\]]*)\]\(([^)\s]+)\)$/;
     return blocks.map(function (b) {
       b = b.trim(); if (!b) return '';
