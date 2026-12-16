@@ -73,7 +73,7 @@ header.site .admin-link:hover{color:var(--accent);border-bottom-color:var(--acce
     <span aria-hidden="true"></span>
     <a class="admin-link" href="admin.html">관리</a>
   </header>
-  <section aria-labelledby="blog-title" style="border-top:1px solid #e4ded6;padding:32px 0"><p class="eyebrow">BLOG</p><h2 id="blog-title">블로그</h2><p>아파트 급매 단타매매 이야기와 배움의 기록을 블로그에서 만나보세요.</p><a href="https://blog.naver.com/woril" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:12px 0 24px;padding:10px 18px;border:1px solid currentColor;border-radius:999px;color:var(--accent);text-decoration:none">블로그 바로가기 ↗</a><h3>홈페이지에 남긴 글</h3>
+  <section aria-labelledby="blog-title" style="border-top:1px solid #e4ded6;padding:32px 0"><p class="eyebrow">BLOG</p><h2 id="blog-title">블로그</h2><p>아파트 급매 단타매매 이야기와 배움의 기록을 블로그에서 만나보세요.</p><a href="https://blog.naver.com/woril" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:12px 0 24px;padding:10px 18px;border:1px solid currentColor;border-radius:999px;color:var(--accent);text-decoration:none">블로그 바로가기 ↗</a>
   <ul class="list" id="list"></ul>
 </section>
 <section aria-labelledby="cafe-title" style="border-top:1px solid #e4ded6;padding:32px 0"><p class="eyebrow">NAVER CAFE</p><h2 id="cafe-title">네이버 카페</h2><p>밀리언드림 네이버 카페에서 이야기를 만나보세요.</p><a href="https://cafe.naver.com/1milliondream" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:12px 0 24px;padding:10px 18px;border:1px solid currentColor;border-radius:999px;color:var(--accent);text-decoration:none">카페 바로가기 ↗</a></section>
@@ -91,7 +91,7 @@ header.site .admin-link:hover{color:var(--accent);border-bottom-color:var(--acce
   }
 
   function fmtDate(s){
-    var d = new Date(s + 'T00:00:00');
+    var d = new Date(s);
     if (isNaN(d)) return s || '';
     return d.getFullYear() + '. ' + (d.getMonth()+1) + '. ' + d.getDate() + '.';
   }
@@ -104,13 +104,11 @@ header.site .admin-link:hover{color:var(--accent);border-bottom-color:var(--acce
       list.replaceWith(empty);
       return;
     }
-    posts = posts.slice().sort(function(a,b){
-      return String(b.date||'').localeCompare(String(a.date||''));
-    });
+    posts = posts.slice(0,1);
     posts.forEach(function(p){
       var li = el('li','card');
       var a = el('a');
-      a.href = p.url ? String(p.url) : 'post.html?id=' + encodeURIComponent(p.id || '');
+      a.href = p.link ? String(p.link) : 'post.html?id=' + encodeURIComponent(p.id || '');
       var t = el('time', null, fmtDate(p.date));
       t.setAttribute('datetime', String(p.date||''));
       a.appendChild(t);
@@ -126,7 +124,7 @@ header.site .admin-link:hover{color:var(--accent);border-bottom-color:var(--acce
     });
   }
 
-  fetch('posts.json', {cache:'no-store'})
+  fetch('/api/blog', {cache:'no-store'})
     .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
     .then(render)
     .catch(function(){
