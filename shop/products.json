@@ -151,9 +151,9 @@
     {
       "id": "field-class",
       "sku": "",
-      "name": "실전반 · 구축아파트 단타매매",
+      "name": "실전반",
       "category": "교육",
-      "summary": "구축아파트 급매를 살피고 매입·수리·매도 판단의 기준을 배우는 과정입니다.",
+      "summary": "구축아파트 단타 매매로 현금흐름 만들기 · 실전반",
       "listPrice": 0,
       "price": 1470000,
       "salePrice": 0,
@@ -177,9 +177,9 @@
     {
       "id": "coaching-one",
       "sku": "",
-      "name": "코칭반 · 두 물건 완성",
+      "name": "코칭반",
       "category": "교육",
-      "summary": "코칭반은 두 물건 완성으로 안내됩니다.",
+      "summary": "구축아파트 단타 매매로 현금흐름 만들기 · 코칭반",
       "listPrice": 0,
       "price": 4490000,
       "salePrice": 0,
@@ -195,7 +195,7 @@
       "options": [],
       "specs": [],
       "notice": [],
-      "detail": "코칭반은 두 물건 완성으로 안내됩니다. 실제 제공 범위와 일정은 공식 판매 페이지에서 확인해 주세요.\n\n일정·수강 범위·환불 조건은 공식 판매 페이지(https://www.latpeed.com/products/SHXmi)에서 확인해 주세요.",
+      "detail": "구축아파트 단타 매매로 현금흐름 만들기 코칭반입니다. 실제 제공 범위와 일정은 공식 판매 페이지에서 확인해 주세요.\n\n일정·수강 범위·환불 조건은 공식 판매 페이지(https://www.latpeed.com/products/SHXmi)에서 확인해 주세요.",
       "detailImages": [],
       "maxQty": 10,
       "createdAt": "2026-11-17"
