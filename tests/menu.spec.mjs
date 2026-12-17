@@ -9,6 +9,19 @@ async function save(page, password = 'demo') {
   await page.locator('#save').click();
   await expect(page.locator('#password')).toHaveValue('');
 }
+test('기본 주 메뉴 순서는 PC와 모바일에서 동일하다', async ({page}) => {
+  await page.route(/^https:/, route => route.abort());
+  await page.route('**/api/menu-order', route => route.fulfill({status:503}));
+  for (const width of [1280, 360]) {
+    await page.setViewportSize({width, height:800});
+    await page.goto('/profit-cases.html');
+    if (width === 360) await page.locator('.menu-toggle').click();
+    await expect(page.locator('.site-nav > a:visible')).toHaveText([
+      '홈', '강사소개', '수리사례', '수익인증', '특강신청', '수강신청', '크몽 전자책구매', '이야기', '연락하기'
+    ]);
+    await expect(page.locator('.site-nav [aria-current]')).toHaveText('수익인증');
+  }
+});
 test('모바일 편집, 암호 재시도, 전체 메뉴 반영, 충돌 복구 및 초기화', async ({page, context}) => {
   await context.route(/^https:/, route => route.abort());
   await page.setViewportSize({width: 360, height: 780});
@@ -28,13 +41,13 @@ test('모바일 편집, 암호 재시도, 전체 메뉴 반영, 충돌 복구 �
     await expect(visitor.locator('.site-nav a[href*=cart], .sk-float')).toHaveCount(0);
     await expect(visitor.locator('.site-nav a[href="/repairs.html"]')).toHaveText('수리사례');
     await expect(visitor.locator('.site-nav .lecture-link')).toHaveAttribute('href', 'https://www.latpeed.com/products/US3cN');
-    await expect(visitor.locator('.site-nav > a').first()).toHaveText('강사 소개');
+    await expect(visitor.locator('.site-nav > a').first()).toHaveText('강사소개');
   }
   await save(other);
   await expect(other.locator('#status')).toContainText('다른 변경');
   await expect(other.locator('#save')).toBeDisabled();
   await other.locator('#reload').click();
-  await expect(other.locator('li input').first()).toHaveValue('강사 소개');
+  await expect(other.locator('li input').first()).toHaveValue('강사소개');
   await other.locator('#reset').click();
   await save(other);
   await expect(other.locator('#status')).toHaveText('메뉴 설정을 저장했습니다.');
@@ -48,12 +61,12 @@ test('저장 직후 다른 순서가 반환되면 저장을 잠근다', async ({
   await expect(page.locator('#status')).toContainText('달라졌습니다');
   await expect(page.locator('#save')).toBeDisabled();
 });
-test('기존 순서에서 특강신청을 수강 신청 뒤에 표시하고 새 탭으로 연결한다', async ({page,context}) => {
+test('기존 순서에서 특강신청을 수강신청 앞에 표시하고 새 탭으로 연결한다', async ({page,context}) => {
   const url = 'https://www.latpeed.com/products/US3cN';
   await context.route(/^https:/, route => route.fulfill({body:'test'}));
   await page.route('**/api/menu-order', route => route.fulfill({json:{order:['/shop/','/'],revision:'old'}}));
   await page.goto('/shop/');
-  const link = page.locator('.site-nav > a:nth-child(2).lecture-link');
+  const link = page.locator('.site-nav > a:nth-child(1).lecture-link');
   await expect(link).toHaveText('특강신청');
   for (const width of [1280,1001,768,360]) {
     await page.setViewportSize({width,height:800});
@@ -109,10 +122,10 @@ test('관리자 링크, 메뉴명 변경과 이동, 초기화', async ({page}) =
   await expect(page.getByRole('switch',{name:'이야기 메뉴 노출'})).toHaveAttribute('aria-checked','false');
   for (const path of ['/','/shop/','/repairs.html']) {
     await page.goto(path);
-    const last = page.locator('.site-nav > a').last();
-    await expect(last).toContainText('매매 사례');
+    const moved = page.locator('.site-nav > a').nth(4);
+    await expect(moved).toContainText('매매 사례');
     await expect(page.locator('.site-nav a[href="/story/"]')).toHaveCount(0);
-    await expect(last).toHaveAttribute('href','/profit-cases.html');
+    await expect(moved).toHaveAttribute('href','/profit-cases.html');
   }
   await openAdmin(page);
   await page.locator('#reset').click();
