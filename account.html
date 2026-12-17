@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>회원가입 · 로그인 | 밀리언드림</title><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/members.css"></head>
+<body><main class="member-page">
+<a class="site-logo" href="/"><img src="/assets/logo.jpg" width="38" height="38" alt="">밀리언드림</a>
+<section class="member-box">
+<h1 id="heading">회원 정보</h1>
+<p id="notice" role="status">확인 중입니다.</p>
+<form id="account" hidden>
+<label>이메일 주소<input type="email" name="email" autocomplete="username" maxlength="254" required></label>
+<fieldset id="verify" hidden disabled>
+<button type="button" id="send">이메일 인증번호 받기</button>
+<label>이메일 인증번호<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+</fieldset>
+<label>비밀번호 · 숫자 6자리<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" required autocomplete="current-password"></label>
+<button class="primary" id="submit">로그인</button>
+</form>
+<button id="logout" hidden>로그아웃</button>
+<a id="switch" hidden></a>
+<p id="message" role="alert"></p>
+</section><a href="/">← 홈페이지로</a></main>
+<script src="/members.js"></script></body></html>

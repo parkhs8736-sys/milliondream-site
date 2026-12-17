@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>관리자 · 메인 메뉴 관리 | 밀리언드림</title>
+<link rel="stylesheet" href="/members.css">
+<style>
+*{box-sizing:border-box}
+body{font:16px/1.5 system-ui,sans-serif;max-width:660px;margin:32px auto;padding:0 16px;color:#212820;background:#f8f7f3;word-break:keep-all}
+header,li,.actions{display:flex;align-items:center;gap:8px}
+header a{margin-left:auto;color:#506b55}
+h1{font-size:26px;margin:24px 0 4px}
+p{margin:0 0 16px;color:#536253}
+ol{padding:0;counter-reset:row}
+li,form{background:white;border:1px solid #d7ddd4;border-radius:12px}
+li{padding:6px 10px;margin:6px 0}
+li:before{counter-increment:row;content:counter(row,decimal-leading-zero);color:#627664;font-size:13px}
+li label{flex:1;min-width:0}
+li small{display:block;color:#536253;overflow-wrap:anywhere}
+li input{margin:3px 0;font-weight:600}
+li:focus-within{border-color:#506b55}
+@media(max-width:440px){li{gap:4px;padding:6px}body{padding:0 10px}}
+button,input{font:inherit;border:1px solid #ccd7d2;border-radius:8px;padding:8px;background:white;color:inherit;min-height:44px}
+button{min-width:44px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:enabled:hover{background:#edf3ed}
+form{padding:16px}
+input{width:100%;margin:6px 0 14px}
+.actions{flex-wrap:wrap}
+#save{flex:1;background:#38573f;color:white}
+#status{margin:12px 0 0;font-size:15px}
+li [role=switch]{background:#eff2ee;color:#44534a;font-size:14px;font-weight:700;min-width:53px}
+li [role=switch][aria-checked=true]{background:#38573f;color:white}
+li:has([aria-checked=false]){background:#eeefec}
+</style>
+</head>
+<body>
+<header><img src="/assets/logo.jpg" alt="" width="32" height="32"><strong>밀리언드림</strong><a href="/" target="_blank" rel="noopener">홈페이지 보기 ↗</a></header>
+<main>
+<nav class="admin-nav"><a aria-current="page" href="/menu-admin.html">메인 메뉴 관리</a><a href="/member-admin.html">회원 관리</a></nav>
+<h1>관리자 · 메인 메뉴 관리</h1>
+<p>ON은 표시, OFF는 숨김입니다. 메뉴명을 수정하고 ↑ ↓ 버튼으로 순서를 바꾼 후 저장하세요.</p>
+<ol id="menu" aria-label="관리자 · 메인 메뉴 관리"></ol>
+<form>
+<label for="password">관리자 비밀번호</label>
+<input type="password" id="password" autocomplete="current-password" maxlength="128" required disabled>
+<div class="actions">
+<button id="reset" type="button" disabled>전체 초기화</button>
+<button id="save" disabled>변경 저장</button>
+</div>
+<p id="status" role="status">메뉴를 불러오는 중입니다.</p>
+<button id="reload" type="button" hidden>최신 설정 다시 불러오기</button>
+</form>
+</main>
+<iframe id="source" hidden title="메뉴 원본"></iframe>
+<script src="menu-admin-client.js"></script>
+</body>
+</html>

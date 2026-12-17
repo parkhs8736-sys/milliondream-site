@@ -219,3 +219,11 @@ body.sk-buybar-on .sk-toast { bottom: 96px; }
   body.sk-buybar-on .sk-float { bottom: 84px; }
 }
 @media (prefers-reduced-motion: reduce) { .sk-buybar { transition: none; } }
+
+.sk-grid:has(.course-live){grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.course-live{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:white;padding:clamp(20px,3vw,36px);overflow-wrap:anywhere}
+.course-live :is(h1,h3){font-size:clamp(24px,3vw,34px);margin:5px 0}
+.course-live p{margin:0 0 14px;color:var(--muted)}
+.course-live strong{margin-top:auto;font-size:21px}
+.course-live .course-links{margin:18px 0 0;align-items:center}
+.course-live .sk-btn{background:#405f49;border-color:#405f49;color:white}

@@ -150,7 +150,51 @@
     (p.badges || []).forEach(function (x) { b.push('<span class="sk-badge">' + esc(x) + '</span>'); });
     return b.length ? '<div class="sk-badges">' + b.join('') + '</div>' : '';
   }
+  const courseIds = ['field-class', 'coaching-one'];
+  const saleUrl = 'https://www.latpeed.com/products/SHXmi';
+  let catalog, syncing = false;
+  function courseHtml(p, detail) {
+    const tag = detail ? 'h1' : 'h3';
+    return '<article class="course-live" data-course="'+p.id+'">' +
+      '<'+tag+' data-name></'+tag+'><p data-title></p><strong data-price></strong>' +
+      '<div class="course-links"><a class="sk-btn" target="_blank" rel="noopener noreferrer" href="'+saleUrl+'">래피드 확인 ↗</a>' +
+      (detail ? '<a href="'+SHOP+'">다른 과정 보기</a>' : '<a href="'+SHOP+'product.html?id='+p.id+'">상세 안내 →</a>') +
+      '</div></article>';
+  }
+  function showCourses() {
+    $$('[data-course]').forEach(box => {
+      const course = catalog?.courses?.[box.dataset.course];
+      const name = course?.name || (box.dataset.course === 'field-class' ? '4주 과정' : '1:1 과정');
+      if (!box.matches('article')) { box.textContent = name; return; }
+      $('[data-name]',box).textContent = name;
+      const title = catalog?.title?.trim() === '구축아파트 단타 매매로 현금흐름 만들기(밀리언드림)' ? '' : catalog?.title;
+      $('[data-title]',box).hidden = !!course && !title;
+      $('[data-title]',box).textContent = title ?? (catalog === undefined ? '래피드에서 수강 정보를 확인하고 있습니다.' : '래피드에서 최신 수강 정보를 확인해 주세요.');
+      const state = course?.state;
+      const price = Number.isSafeInteger(course?.price) ? won(course.price) : '가격은 래피드에서 확인';
+      $('[data-price]',box).textContent = !course ? '' : price + (state === 'closed' ? ' · 마감' : state === 'upcoming' ? ' · 모집 예정' : '');
+      $('.sk-btn',box).textContent = state === 'open' ? '래피드에서 신청 ↗' : '래피드에서 확인 ↗';
+      if (box.querySelector('h1')) setMeta(name+' | 밀리언드림', title || '수강 신청');
+    });
+  }
+  async function syncCourses() {
+    if (syncing || document.hidden) return;
+    syncing = true;
+    try {
+      const r = await fetch('/api/latpeed',{cache:'no-store',signal:AbortSignal.timeout(8500)});
+      if (!r.ok) throw Error('unavailable');
+      catalog = await r.json();
+    } catch { catalog = null; }
+    finally { syncing = false; showCourses(); }
+  }
+  if ($('[data-shop-list], [data-shop-featured], [data-shop-product]')) {
+    syncCourses();
+    setInterval(syncCourses, 15000);
+    document.addEventListener('visibilitychange', syncCourses);
+    window.addEventListener('pageshow', e => { if (e.persisted) syncCourses(); });
+  }
   function cardHtml(p) {
+    if (courseIds.includes(p.id)) return courseHtml(p, false);
     return '<a class="sk-card' + (sellable(p) ? '' : ' is-out') + '" href="' + SHOP + 'product.html?id=' + encodeURIComponent(p.id) + '">' +
       '<div class="sk-card__pic"><img src="' + esc(img((p.images || [])[0])) + '" alt="' + esc(p.name) + '" loading="lazy">' + badgesHtml(p) + '</div>' +
       '<div class="sk-card__body"><div class="sk-card__name">' + esc(p.name) + '</div>' +
@@ -219,6 +263,7 @@
       function paint() {
         var list = cur ? all.filter(function (p) { return p.category === cur; }) : all;
         box.innerHTML = '<div class="sk-grid">' + list.map(cardHtml).join('') + '</div>';
+        showCourses();
         if (chips) $$('.sk-chip', chips).forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.cat === cur ? 'true' : 'false'); });
       }
       if (chips && cats.length > 1) {
@@ -277,6 +322,14 @@
     load().then(function (data) {
       var p = find(data, param('id'));
       if (!p || p.status === '숨김') { box.innerHTML = '<div class="sk-empty">찾는 상품이 없어요. <a href="' + SHOP + '">전체 상품 보기</a></div>'; return; }
+      if (courseIds.includes(p.id)) {
+        const detail = p.detail.split('일정·수강 범위·환불')[0]
+          .replace('실전반 4주 과정','4주 과정');
+        box.innerHTML = courseHtml(p, true) +
+          '<div class="sk-md">'+md(detail)+'</div>';
+        showCourses();
+        return;
+      }
       setMeta(p.name + ' — ' + (data.store.name || '쇼핑'), p.summary || p.name);
       var pics = (p.images && p.images.length ? p.images : ['']).map(img);
       var opts = (p.options || []).map(function () { return ''; });
@@ -529,6 +582,7 @@
         var list = visible(data), pick = list.filter(function (p) { return p.featured; });
         pick = (pick.length ? pick : list).slice(0, n);
         box.innerHTML = pick.length ? '<div class="sk-grid">' + pick.map(cardHtml).join('') + '</div>' : '';
+        showCourses();
       }).catch(function () {});
     });
   }
@@ -554,18 +608,10 @@
     });
   });
 
-  function floatButton() {
-    if (window.SHOP_NO_FLOAT || $('[data-shop-cart]') || document.body.dataset.shopPage === 'admin') return;
-    var a = document.createElement('a');
-    a.className = 'sk-float'; a.href = SHOP + 'cart.html'; a.setAttribute('data-shop-cart', '');
-    a.innerHTML = '장바구니 <span class="sk-count" data-shop-cart-count>0</span>';
-    document.body.appendChild(a);
-  }
-
   window.Shop = { root: ROOT, load: load, cart: cart, add: add, clear: function () { saveCart([]); }, quote: quote, price: basePrice, won: won, saleActive: saleActive, unitPrice: unitPrice };
 
   function boot() {
-    floatButton(); paintCount(); featured(); livePrices();
+    paintCount(); featured(); livePrices();
     var page = document.body.dataset.shopPage;
     ({ list: pageList, product: pageProduct, cart: pageCart, checkout: pageCheckout, complete: pageComplete }[page] || function () {})();
   }

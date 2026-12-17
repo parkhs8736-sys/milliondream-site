@@ -66,72 +66,19 @@ header.site .admin-link:hover{color:var(--accent);border-bottom-color:var(--acce
      ═══════════════════════════════════════════════════════════ -->
 <body>
 
-<header class="site-header"><a class="site-logo" href="/"><img src="/assets/logo.jpg" width="38" height="38" alt="">밀리언드림</a><button class="menu-toggle" aria-expanded="false" aria-controls="main-nav">메뉴</button><nav id="main-nav" class="site-nav" aria-label="주 메뉴"><a href="/">홈</a><a href="/about.html">내 소개</a><a href="/story/" aria-current="page">이야기</a><a href="/shop/">수강 신청</a><a href="/shop/cart.html" data-shop-cart>장바구니 <span class="sk-count" data-shop-cart-count>0</span></a><a href="/contact.html">연락하기</a></nav></header>
+<header class="site-header"><a class="site-logo" href="/"><img src="/assets/logo.jpg" width="38" height="38" alt="">밀리언드림</a><button class="menu-toggle" aria-expanded="false" aria-controls="main-nav">메뉴</button><nav id="main-nav" class="site-nav" aria-label="주 메뉴"><a href="/">홈</a><a href="/about.html">내 소개</a><a href="/story/" aria-current="page">이야기</a><a href="/shop/">수강 신청</a><a href="/contact.html">연락하기</a></nav></header>
 
 <div class="wrap">
   <header class="site">
     <span aria-hidden="true"></span>
-    <a class="admin-link" href="admin.html">관리</a>
+    <a hidden class="admin-link" href="admin.html">관리</a>
   </header>
-  <section aria-labelledby="blog-title" style="border-top:1px solid #e4ded6;padding:32px 0"><p class="eyebrow">BLOG</p><h2 id="blog-title">블로그</h2><p>아파트 급매 단타매매 이야기와 배움의 기록을 블로그에서 만나보세요.</p><a href="https://blog.naver.com/woril" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:12px 0 24px;padding:10px 18px;border:1px solid currentColor;border-radius:999px;color:var(--accent);text-decoration:none">블로그 바로가기 ↗</a>
-  <ul class="list" id="list"></ul>
+  <section aria-labelledby="blog-title" style="border-top:1px solid #e4ded6;padding:32px 0"><h2 id="blog-title">블로그</h2><p>아파트 급매 단타매매 이야기와 배움의 기록을 블로그에서 만나보세요.</p><a href="https://blog.naver.com/woril" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:12px 0 24px;padding:10px 18px;border:1px solid currentColor;border-radius:999px;color:var(--accent);text-decoration:none">블로그 바로가기 ↗</a>
 </section>
-<section aria-labelledby="cafe-title" style="border-top:1px solid #e4ded6;padding:32px 0"><p class="eyebrow">NAVER CAFE</p><h2 id="cafe-title">네이버 카페</h2><p>밀리언드림 네이버 카페에서 이야기를 만나보세요.</p><a href="https://cafe.naver.com/1milliondream" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:12px 0 24px;padding:10px 18px;border:1px solid currentColor;border-radius:999px;color:var(--accent);text-decoration:none">카페 바로가기 ↗</a></section>
-<section aria-labelledby="threads-title" style="border-top:1px solid #e4ded6;padding:32px 0"><p class="eyebrow">THREADS</p><h2 id="threads-title">스레드</h2><p>밀리언드림의 스레드에서 이야기를 만나보세요.</p><a href="https://www.threads.com/@milliondream_kr" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:12px 0 24px;padding:10px 18px;border:1px solid currentColor;border-radius:999px;color:var(--accent);text-decoration:none">스레드 바로가기 ↗</a></section>
+<section aria-labelledby="cafe-title" style="border-top:1px solid #e4ded6;padding:32px 0"><h2 id="cafe-title">네이버 카페</h2><p>밀리언드림 네이버 카페에서 이야기를 만나보세요.</p><a href="https://cafe.naver.com/1milliondream" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:12px 0 24px;padding:10px 18px;border:1px solid currentColor;border-radius:999px;color:var(--accent);text-decoration:none">카페 바로가기 ↗</a></section>
+<section aria-labelledby="threads-title" style="border-top:1px solid #e4ded6;padding:32px 0"><h2 id="threads-title">스레드</h2><p>밀리언드림의 스레드에서 이야기를 만나보세요.</p><a href="https://www.threads.com/@milliondream_kr" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:12px 0 24px;padding:10px 18px;border:1px solid currentColor;border-radius:999px;color:var(--accent);text-decoration:none">스레드 바로가기 ↗</a></section>
 </div>
-<script>
-(function(){
-  var list = document.getElementById('list');
 
-  function el(tag, cls, text){
-    var n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  }
-
-  function fmtDate(s){
-    var d = new Date(s);
-    if (isNaN(d)) return s || '';
-    return d.getFullYear() + '. ' + (d.getMonth()+1) + '. ' + d.getDate() + '.';
-  }
-
-  function render(posts){
-    if (!Array.isArray(posts) || posts.length === 0){
-      var empty = el('div','empty');
-      empty.appendChild(el('strong', null, '아직 올라온 글이 없습니다'));
-      
-      list.replaceWith(empty);
-      return;
-    }
-    posts = posts.slice(0,1);
-    posts.forEach(function(p){
-      var li = el('li','card');
-      var a = el('a');
-      a.href = p.link ? String(p.link) : 'post.html?id=' + encodeURIComponent(p.id || '');
-      var t = el('time', null, fmtDate(p.date));
-      t.setAttribute('datetime', String(p.date||''));
-      a.appendChild(t);
-      a.appendChild(el('h2', null, String(p.title || '(제목 없음)')));
-      if (p.summary) a.appendChild(el('p','summary', String(p.summary)));
-      if (Array.isArray(p.tags) && p.tags.length){
-        var tags = el('div','tags');
-        p.tags.forEach(function(tg){ tags.appendChild(el('span','tag', String(tg))); });
-        a.appendChild(tags);
-      }
-      li.appendChild(a);
-      list.appendChild(li);
-    });
-  }
-
-  fetch('/api/blog', {cache:'no-store'})
-    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
-    .then(render)
-    .catch(function(){
-      list.replaceWith(el('div','error','글 목록을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.'));
-    });
-})();
-</script>
 
 <footer class="site-footer"><span>© 2026 밀리언드림<br>현장에서 배우고, 함께 성장합니다.</span><div class="footer-links"><a href="https://pf.kakao.com/_hgxfrX" target="_blank" rel="noopener noreferrer">카카오채널 상담</a><a href="https://blog.naver.com/woril" target="_blank" rel="noopener noreferrer">블로그</a><a href="https://cafe.naver.com/1milliondream" target="_blank" rel="noopener noreferrer">카페</a><a href="https://www.threads.com/@milliondream_kr" target="_blank" rel="noopener noreferrer">Threads</a><a href="mailto:01074668551a@gmail.com">이메일</a></div></footer><script src="../site.js" defer></script><script src="../shop/shop.js" defer></script>
 

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>회원 관리 | 밀리언드림</title>
+<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/members.css"></head>
+<body><main class="member-page wide">
+<a class="site-logo" href="/"><img src="/assets/logo.jpg" width="38" height="38" alt="">밀리언드림</a>
+<nav class="admin-nav"><a href="/menu-admin.html">메인 메뉴 관리</a><a aria-current="page" href="/member-admin.html">회원 관리</a></nav>
+<h1>회원 관리</h1>
+<form id="unlock" class="member-box"><label>관리자 비밀번호<input type="password" name="password" autocomplete="current-password" required maxlength="128"></label>
+<button class="primary">관리자 인증</button></form>
+<p id="message" role="status"></p>
+<section id="panel" hidden>
+<div class="member-box"><div class="member-row"><strong>신규 회원가입</strong><button id="toggle" role="switch" aria-label="신규 회원가입"></button></div>
+<p>OFF로 설정하면 사이트 전체에서 가입 링크를 숨기고 신규 가입을 중단합니다. 기존 회원은 로그인할 수 있습니다.</p></div>
+<form id="search" class="member-row"><input aria-label="회원 이메일 검색" placeholder="이메일 검색" name="query" maxlength="254"><button>검색</button></form>
+<div id="results"></div>
+<div class="member-row"><button id="previous">이전</button><button id="lock">관리 종료</button><button id="next">다음</button></div>
+</section></main><script src="/members.js"></script></body></html>
