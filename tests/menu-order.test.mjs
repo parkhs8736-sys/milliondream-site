@@ -36,7 +36,7 @@ const payload = (password, revision = null) => ({ password, revision, order });
 test('save requires password and detects stale revisions', async () => {
   const blob = mockBlob();
   const handler = createMenuHandler(blob, () => 'test-secret', () => now);
-  assert.deepEqual((await call(handler, 'GET')).data, { order: [], revision: null });
+  assert.deepEqual((await call(handler, 'GET')).data, { order: [], labels: {}, hidden: [], revision: null });
   assert.equal((await call(handler, 'POST', payload('wrong'))).code, 401);
   assert.equal((await call(handler, 'POST', payload('test-secret'))).code, 200);
   const saved = await call(handler, 'GET');
@@ -80,4 +80,29 @@ test('success resets only its own reservation', async () => {
   };
   assert.equal((await call(racingHandler, 'POST', payload('test-secret'))).code, 200);
   assert.equal(JSON.parse(race.objects.get('menu/attempts.json').body).count, 2);
+});
+test('legacy orders, label validation, rename and reset', async () => {
+  const blob = mockBlob();
+  blob.objects.set('menu/order.json', {body:JSON.stringify({order}),etag:'legacy'});
+  const handler = createMenuHandler(blob, () => 'test-secret', () => now);
+  const read = async () => (await call(handler,'GET')).data;
+  const write = async labels => (await call(handler,'POST',{...payload('test-secret',(await read()).revision),labels})).code;
+  assert.deepEqual((await read()).labels,{});
+  for (const bad of [null, [], {'/':' '}, {'/':'a'.repeat(21)}, {'/unknown':'제목'}]) {
+    assert.equal(await write(bad),400);
+  }
+  assert.equal(await write({'/':'첫 화면'}),200);
+  assert.equal(await write(undefined),200);
+  assert.deepEqual((await read()).labels,{'/':'첫 화면'});
+  assert.equal(await write({}),200);
+  assert.deepEqual((await read()).labels,{});
+});
+test('admin session saves visibility without the shared password, rejects unknown links',async()=>{
+  const blob=mockBlob();
+  const save=createMenuHandler(blob,()=>null,()=>now,async()=>true);
+  const data={...payload(''),hidden:['/shop/'],labels:{'/shop/':'교육'}};
+  assert.equal((await call(createMenuHandler(blob,()=>null),'POST',data)).code,401);
+  assert.equal((await call(save,'POST',{...data,hidden:['/unknown']})).code,400);
+  assert.equal((await call(save,'POST',data)).code,200);
+  assert.deepEqual((await call(save,'GET')).data.hidden,['/shop/']);
 });
