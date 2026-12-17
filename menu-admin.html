@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메인 메뉴 순서 — 미리보기</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:720px;margin:3rem auto;padding:0 1rem;color:#172121;background:#f7f8f7}
+h1{font-size:1.6rem} .notice{padding:1rem;background:#fff3d6;border-radius:.6rem}
+ol{list-style:none;padding:0} li{display:flex;align-items:center;gap:.5rem;background:white;margin:.5rem 0;padding:.8rem;border:1px solid #ccd7d2;border-radius:.5rem}
+li span{flex:1} button{padding:.5rem .8rem;border:1px solid #91a59b;border-radius:.4rem;background:white;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed} .actions{display:flex;gap:.5rem} iframe{display:none}
+</style>
+</head>
+<body>
+<h1>메인 메뉴 순서</h1>
+<p class="notice">로컬 시안입니다. 순서 변경을 시험할 수 있지만 아직 저장되거나 운영 사이트에 적용되지 않습니다.</p>
+<p>화살표로 메뉴를 위아래로 이동하세요.</p>
+<ol id="menu" aria-label="메인 메뉴 순서"></ol>
+<p id="status" role="status">메뉴를 불러오는 중입니다.</p>
+<div class="actions"><button id="reset" type="button">기본 순서로</button><button disabled>저장 준비 중</button></div>
+<iframe id="source" src="/?menu-order-default=1" title="메뉴 원본"></iframe>
+<script>
+const list = document.getElementById('menu');
+const status = document.getElementById('status');
+let initial = [], items = [];
+function render(focusIndex, focusDirection) {
+  list.replaceChildren();
+  items.forEach((item, i) => {
+    const row = document.createElement('li');
+    const label = document.createElement('span');
+    label.textContent = item.label;
+    row.append(label);
+    [-1, 1].forEach(direction => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = direction < 0 ? '↑' : '↓';
+      button.setAttribute('aria-label', item.label + (direction < 0 ? ' 위로' : ' 아래로'));
+      button.disabled = i + direction < 0 || i + direction >= items.length;
+      button.addEventListener('click', () => {
+        const j = i + direction;
+        [items[i], items[j]] = [items[j], items[i]];
+        render(j, direction);
+        status.textContent = item.label + ' 메뉴를 이동했습니다.';
+      });
+      row.append(button);
+    });
+    list.append(row);
+  });
+  if (focusIndex != null) {
+    const buttons = list.children[focusIndex].querySelectorAll('button');
+    const preferred = buttons[focusDirection < 0 ? 0 : 1];
+    (preferred.disabled ? buttons[focusDirection < 0 ? 1 : 0] : preferred).focus();
+  }
+}
+document.getElementById('source').addEventListener('load', event => {
+  try {
+    const nav = event.target.contentDocument.querySelector('.site-nav');
+    if (!nav) throw new Error('메뉴 없음');
+    initial = [...nav.querySelectorAll(':scope > a')].map(a => ({label:a.textContent.trim(), href:a.href}));
+    items = initial.map(item => ({...item}));
+    if (!items.length) throw new Error('메뉴 없음');
+    render();
+    status.textContent = '메뉴를 불러왔습니다.';
+  } catch (_) { status.textContent = '메뉴를 불러오지 못했습니다.'; }
+});
+document.getElementById('reset').addEventListener('click', () => {
+  items = initial.map(item => ({...item}));
+  render();
+  status.textContent = '기본 순서로 되돌렸습니다.';
+});
+</script>
+<script src="menu-admin-client.js"></script>
+</body>
+</html>

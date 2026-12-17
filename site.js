@@ -5,3 +5,27 @@ const blog=document.getElementById('blog-posts');if(blog){blog.setAttribute('ari
 document.querySelectorAll('.site-nav a[href$="about.html"]').forEach(a=>a.textContent='강사 소개');
 document.querySelectorAll('.site-nav').forEach(nav=>{const a=document.createElement('a');a.href='/ebook.html';a.textContent='크몽 전자책 구매';const c=nav.querySelector('a[href="/shop/cart.html"]');nav.insertBefore(a,c);a.addEventListener('click',()=>{const b=nav.parentElement.querySelector('.menu-toggle');if(b&&b.getAttribute('aria-expanded')==='true')b.click();});});
 document.querySelectorAll('.site-nav').forEach(function(nav){if(nav.querySelector('a[href="/profit-cases.html"]'))return;var a=document.createElement('a');a.href='/profit-cases.html';a.textContent='수익인증';if(location.pathname==='/profit-cases.html'){nav.querySelectorAll('[aria-current]').forEach(function(el){el.removeAttribute('aria-current')});a.setAttribute('aria-current','page')}nav.insertBefore(a,nav.querySelector('a[href="/shop/cart.html"]'))});
+(() => {
+  if (new URLSearchParams(location.search).has('menu-order-default')) return;
+  function menuKey(link) {
+    const url = new URL(link.href);
+    return url.origin === location.origin ? url.pathname + url.search + url.hash : '/external/' + encodeURIComponent(url.href);
+  }
+  fetch('/api/menu-order', { cache: 'no-store' }).then(response => {
+    if (!response.ok) throw new Error('unavailable');
+    return response.json();
+  }).then(data => {
+    if (!Array.isArray(data.order) || data.order.some(value => typeof value !== 'string')) return;
+    const rank = new Map(data.order.map((value, index) => [value, index]));
+    document.querySelectorAll('.site-nav').forEach(nav => {
+      const entries = [...nav.querySelectorAll(':scope > a')].map((node, index) => ({ node, index }));
+      const sorted = [...entries].sort((a, b) => (rank.get(menuKey(a.node)) ?? 1000000) - (rank.get(menuKey(b.node)) ?? 1000000) || a.index - b.index);
+      const slots = entries.map(({ node }) => {
+        const marker = document.createComment('menu slot');
+        node.before(marker);
+        return marker;
+      });
+      slots.forEach((slot, index) => slot.replaceWith(sorted[index].node));
+    });
+  }).catch(() => {});
+})();
