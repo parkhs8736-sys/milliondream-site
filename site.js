@@ -30,36 +30,46 @@ if(latest){fetch('/story/posts.json',{cache:'no-store'}).then(function(r){if(!r.
   setInterval(refresh,60000);
   document.addEventListener('visibilitychange',refresh);
 })();
-document.querySelectorAll('.site-nav a[href$="about.html"]').forEach(a=>a.textContent='강사 소개');
-document.querySelectorAll('.site-nav').forEach(nav=>{const a=document.createElement('a');a.href='/ebook.html';a.textContent='크몽 전자책 구매';const c=nav.querySelector('a[href="/contact.html"]');nav.insertBefore(a,c);a.addEventListener('click',()=>{const b=nav.parentElement.querySelector('.menu-toggle');if(b&&b.getAttribute('aria-expanded')==='true')b.click();});});
-document.querySelectorAll('.site-nav').forEach(function(nav){if(nav.querySelector('a[href="/profit-cases.html"]'))return;var a=document.createElement('a');a.href='/profit-cases.html';a.textContent='수익인증';if(location.pathname==='/profit-cases.html'){nav.querySelectorAll('[aria-current]').forEach(function(el){el.removeAttribute('aria-current')});a.setAttribute('aria-current','page')}nav.insertBefore(a,nav.querySelector('a[href="/contact.html"]'))});
 (() => {
-  document.querySelectorAll('.site-nav').forEach(nav => {
-    const repairs = document.createElement('a');
-    repairs.href = '/repairs.html';
-    repairs.textContent = '수리사례';
-    if (location.pathname === repairs.pathname) repairs.setAttribute('aria-current', 'page');
-    nav.querySelector('a[href="/profit-cases.html"]').before(repairs);
-  });
   const lectureUrl = 'https://www.latpeed.com/products/US3cN';
+  const defaultMenu = [
+    ['/', '홈'],
+    ['/about.html', '강사소개'],
+    ['/repairs.html', '수리사례'],
+    ['/profit-cases.html', '수익인증'],
+    [lectureUrl, '특강신청'],
+    ['/shop/', '수강신청'],
+    ['/ebook.html', '크몽 전자책구매'],
+    ['/story/', '이야기'],
+    ['/contact.html', '연락하기']
+  ];
   document.querySelectorAll('.site-nav').forEach(nav => {
-    const courses = nav.querySelector('a[href="/shop/"]');
-    if (!courses || nav.querySelector('.lecture-link')) return;
-    const link = document.createElement('a');
-    link.className = 'lecture-link';
-    link.href = lectureUrl;
-    link.textContent = '특강신청';
-    link.title = '밀리언드림 구축아파트 단타매매 현금흐름 만들기 (새 탭)';
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.addEventListener('click', () => nav.parentElement.querySelector('.menu-toggle[aria-expanded="true"]')?.click());
-    courses.after(link);
+    const links = new Map([...nav.querySelectorAll(':scope > a')].map(a => [a.getAttribute('href'), a]));
+    for (const [href, label] of defaultMenu) {
+      const link = links.get(href) || document.createElement('a');
+      link.href = href;
+      link.textContent = label;
+      const current = location.pathname === href || (href !== '/' && href.endsWith('/') && location.pathname.startsWith(href)) ||
+        (href === '/' && location.pathname === '/index.html');
+      if (current) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+      if (href === lectureUrl) {
+        link.className = 'lecture-link';
+        link.title = '밀리언드림 구축아파트 단타매매 현금흐름 만들기 (새 탭)';
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+      if (href === lectureUrl || href === '/ebook.html') {
+        link.addEventListener('click', () => nav.parentElement.querySelector('.menu-toggle[aria-expanded="true"]')?.click());
+      }
+      nav.append(link);
+    }
   });
   // Keep older saved menus in sync with the editor until the new link is explicitly positioned.
   window.menuRanks = order => {
     const rank = new Map(order.map((value, index) => [value, index]));
     const lecture = menuKey({href: lectureUrl});
-    if (!rank.has(lecture) && rank.has('/shop/')) rank.set(lecture, rank.get('/shop/') + 0.5);
+    if (!rank.has(lecture) && rank.has('/shop/')) rank.set(lecture, rank.get('/shop/') - 0.5);
     if (!rank.has('/repairs.html') && rank.has('/profit-cases.html')) {
       rank.set('/repairs.html', rank.get('/profit-cases.html') - 0.25);
     }
