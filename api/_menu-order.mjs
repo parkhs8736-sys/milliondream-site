@@ -15,6 +15,16 @@ function validOrder(order) {
     order.every(key => typeof key === 'string' && key.length <= 512 && key.startsWith('/') && !key.startsWith('//')) &&
     new Set(order).size === order.length;
 }
+export function validLabels(order, labels = {}) {
+  return labels !== null && typeof labels === 'object' && !Array.isArray(labels) &&
+    Object.entries(labels).every(([key, text]) => order.includes(key) &&
+      typeof text === 'string' && text.length > 0 && text.length <= 20 &&
+      text === text.trim() && !/[\x00-\x1f\x7f]/.test(text));
+}
+export function validHidden(order, hidden=[]) {
+  return Array.isArray(hidden) && hidden.length<=order.length &&
+    hidden.every(key=>order.includes(key)) && new Set(hidden).size===hidden.length;
+}
 function sameOrigin(req) {
   try {
     const origin = new URL(req.headers.origin);
@@ -35,36 +45,45 @@ async function reserveAttempt(blob, now) {
   if (!reservation?.etag) throw new Error('limiter write failed');
   return { start, etag: reservation.etag };
 }
-export function createMenuHandler(blob, getPassword, clock = Date.now) {
+export function createMenuHandler(blob, getPassword, clock = Date.now, isAdmin = async () => false) {
   return async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     if (req.method === 'GET') {
       try {
         const current = await readJson(blob, ORDER);
-        if (current && !validOrder(current.value.order)) throw new Error('order invalid');
-        return res.status(200).json({ order: current ? current.value.order : [], revision: current?.etag ?? null });
+        if (current && (!validOrder(current.value.order) || !validLabels(current.value.order, current.value.labels))) throw new Error('order invalid');
+        return res.status(200).json({ order: current ? current.value.order : [], hidden:current?.value.hidden ?? [], labels: current?.value.labels ?? {}, revision: current?.etag ?? null });
       } catch (_) { return res.status(503).json({ error: 'unavailable' }); }
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
     if (!sameOrigin(req)) return res.status(403).json({ error: 'origin' });
     let body = req.body;
     try { if (typeof body === 'string') body = JSON.parse(body); } catch (_) { body = null; }
-    if (!body || !validOrder(body.order) || typeof body.password !== 'string' || body.password.length > 128 ||
+    if (!body || !validOrder(body.order) || !validHidden(body.order,body.hidden) || !validLabels(body.order, body.labels) || typeof body.password !== 'string' || body.password.length > 128 ||
         !(body.revision === null || (typeof body.revision === 'string' && body.revision.length <= 256))) {
       return res.status(400).json({ error: 'invalid' });
     }
-    const password = getPassword();
-    if (typeof password !== 'string' || !password.length || password.length > 128) return res.status(503).json({ error: 'unavailable' });
     try {
-      const attempt = await reserveAttempt(blob, clock());
-      if (!attempt) return res.status(429).json({ error: 'limited' });
-      if (!timingSafeEqual(digest(body.password), digest(password))) return res.status(401).json({ error: 'invalid' });
+      let attempt;
+      if (!body.password) {
+        if (!await isAdmin(req)) return res.status(401).json({error:'login'});
+      } else {
+        const password = getPassword();
+        if (typeof password !== 'string' || !password.length || password.length > 128) return res.status(503).json({error:'unavailable'});
+        attempt = await reserveAttempt(blob, clock());
+        if (!attempt) return res.status(429).json({ error: 'limited' });
+        if (!timingSafeEqual(digest(body.password), digest(password))) return res.status(401).json({ error: 'invalid' });
+      }
       const current = await readJson(blob, ORDER);
       if ((current?.etag ?? null) !== body.revision) return res.status(409).json({ error: 'changed' });
       const options = { access: 'private', addRandomSuffix: false, allowOverwrite: !!current };
       if (current) options.ifMatch = current.etag;
-      await blob.put(ORDER, JSON.stringify({ order: body.order }), options);
-      try { await blob.put(LIMIT, JSON.stringify({ start: attempt.start, count: 0 }), { access: 'private', addRandomSuffix: false, allowOverwrite: true, ifMatch: attempt.etag }); } catch (_) {}
+      const labels = body.labels ?? Object.fromEntries(
+        Object.entries(current?.value.labels ?? {}).filter(([key]) => body.order.includes(key))
+      );
+      const hidden = body.hidden ?? (current?.value.hidden || []).filter(id=>body.order.includes(id));
+      await blob.put(ORDER, JSON.stringify({ order: body.order, labels, hidden }), options);
+      if (attempt) try { await blob.put(LIMIT, JSON.stringify({ start: attempt.start, count: 0 }), { access: 'private', addRandomSuffix: false, allowOverwrite: true, ifMatch: attempt.etag }); } catch (_) {}
       return res.status(200).json({ ok: true });
     } catch (_) { return res.status(503).json({ error: 'unavailable' }); }
   };
